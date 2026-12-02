@@ -110,3 +110,7 @@ InitTestScene*.unity*
 .claude/worktrees/
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Исходники Substance Painter — храним вне репозитория (#14)
+*.spp
+*.spp.meta
