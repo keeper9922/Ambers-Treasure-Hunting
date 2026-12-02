@@ -1,4 +1,4 @@
-﻿# Логирует историю сессии Claude Code в .claude/history/<дата>_<автор>_<сессия>.md
+﻿# Логирует историю сессии Claude Code в .automated/history/<дата>_<автор>_<сессия>.md
 # Вызов: log-history.ps1 prompt  (хук UserPromptSubmit)
 #        log-history.ps1 stop    (хук Stop)
 # Никогда не блокирует Claude: любые ошибки глотаются, выход всегда 0, stdout пустой.
@@ -13,7 +13,7 @@ try {
 
     $projectDir = $env:CLAUDE_PROJECT_DIR
     if (-not $projectDir) { $projectDir = $data.cwd }
-    $historyDir = Join-Path $projectDir '.claude/history'
+    $historyDir = Join-Path $projectDir '.automated/history'
     if (-not (Test-Path $historyDir)) { New-Item -ItemType Directory -Path $historyDir -Force | Out-Null }
 
     $sid = ([string]$data.session_id)
