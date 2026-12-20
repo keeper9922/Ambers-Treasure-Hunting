@@ -12,6 +12,8 @@ public class MetalDetector : MonoBehaviour
 
     [SerializeField] private float detectionInterval = 0.5f;
 
+    [SerializeField] [Min(0f)] private float distanceThreshold = 0.05f;
+
     private ScanResult? _currentScan;
     private ScanMode _currentScanMode = ScanMode.Standard;
 
@@ -38,18 +40,10 @@ public class MetalDetector : MonoBehaviour
         _detectionTimer -= detectionInterval;
 
         var scanConfig = cones.FirstOrDefault(s => s.Mode == _currentScanMode);
-        _currentScan = FindNearestTreasure(scanConfig);
-        DetectTreasure(_currentScan);
-        // Physics.OverlapSphereNonAlloc(transform.position, maxRadius, _treasureColliders, treasureLayerMask, 
-        //     QueryTriggerInteraction.Collide);
-        // if (!_treasureColliders[0]) return;
-        // _treasure = FindNearestObject(_treasureColliders);
-        // if (!_treasure) return;
-        // DetectTreasure(_treasure.gameObject);
-        // var distance = Vector3.Distance(_treasure.transform.position, transform.position);
-        // var signal = ComputeNormalSignal(distance);
-        // UpdateSignal(signal);
-        // Debug.Log("Object: " + treasure.name + "; Distance: " + distance + "; Signal: " + signal);
+        // Режим без конуса (например, Disabled) ничего не ищет
+        var next = scanConfig == null ? null : FindNearestTreasure(scanConfig);
+        DetectTreasure(next);
+        UpdateSignal(next.HasValue ? ComputeSignal(next.Value.Distance, scanConfig) : 0f);
     }
 
 
@@ -70,7 +64,7 @@ public class MetalDetector : MonoBehaviour
             Gizmos.DrawSphere(transform.position + cone.OriginOffset,
                 Mathf.Sqrt(cone.Height * cone.Height + cone.Radius * cone.Radius));
             Gizmos.color = Color.red;
-            if (_currentScan != null)
+            if (_currentScan is { HasTarget: true })
                 Gizmos.DrawLine(transform.position + cone.OriginOffset, _currentScan.Value.Target.position);
         }
         // Gizmos.color = Color.red;
@@ -97,21 +91,28 @@ public class MetalDetector : MonoBehaviour
 
     private void DetectTreasure(ScanResult? next)
     {
-        var changed =
-            _currentScan.HasValue != next.HasValue;
-
-        if (!changed && _currentScan.HasValue)
-            if (next != null)
-                changed =
-                    _currentScan.Value.Target != next.Value.Target
-                    ||
-                    _currentScan.Value.ConeId != next.Value.ConeId;
-
-        if (!changed)
+        if (!IsScanChanged(_currentScan, next))
             return;
 
         _currentScan = next;
         MetalDetectorEvents.OnDetectionChanged(_currentScan);
+    }
+
+    private bool IsScanChanged(ScanResult? current, ScanResult? next)
+    {
+        if (current.HasValue != next.HasValue) return true;
+        if (!current.HasValue) return false;
+
+        return current.Value.Target != next.Value.Target
+               || current.Value.ConeId != next.Value.ConeId
+               || Mathf.Abs(current.Value.Distance - next.Value.Distance) >= distanceThreshold;
+    }
+
+    // 1 — цель вплотную, 0 — на границе зоны поиска
+    private static float ComputeSignal(float distance, ScanConeConfig config)
+    {
+        var maxDistance = Mathf.Sqrt(config.Height * config.Height + config.Radius * config.Radius);
+        return Mathf.Clamp01(1f - distance / maxDistance);
     }
 
     private ScanResult? FindNearestTreasure(ScanConeConfig config)
@@ -119,8 +120,9 @@ public class MetalDetector : MonoBehaviour
         var height = config.Height;
         var radius = config.Radius;
         var apex = transform.TransformPoint(config.OriginOffset);
-        var direction = transform.TransformDirection(config.LocalDirection);
-        direction.Normalize();
+        // Незаполненное в инспекторе направление (0, 0, 0) считаем направлением вниз
+        var localDirection = config.LocalDirection == Vector3.zero ? Vector3.down : config.LocalDirection;
+        var direction = transform.TransformDirection(localDirection).normalized;
         var sphereRadius = Mathf.Sqrt(height * height + radius * radius);
         var count = Physics.OverlapSphereNonAlloc(
             apex,
@@ -128,8 +130,6 @@ public class MetalDetector : MonoBehaviour
             _treasureColliders,
             treasureLayerMask,
             QueryTriggerInteraction.Collide);
-
-        Debug.LogWarning(count);
 
         if (count >= bufferSize) Debug.LogWarning("Результат поиска потенциально неполон.");
 
