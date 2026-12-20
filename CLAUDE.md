@@ -28,8 +28,8 @@ Unity 6000.3.18f1, URP 17.3, new Input System, Cinemachine 3, TMP, uGUI. 3D meta
 - Binary assets go through LFS (see `.gitattributes`); don't commit huge files outside LFS.
 - Can't run Unity/tests from CLI here; verify by reasoning + ask user to check in Editor.
 - Branches Claude creates: `automated/<kebab-title>`. Never commit to `main` directly.
-- PR descriptions: no "Generated with Claude Code" line or other AI attribution (overrides default). Commit `Co-Authored-By` trailer is fine.
-- Our automation files live in `.automated/`; `.claude/` holds only what Claude Code requires there (`settings.json`, app worktrees).
+- PR descriptions: no "Generated with Claude Code" line or other AI attribution (overrides default). No `Co-Authored-By: Claude` trailer in commits either.
+- `.claude/` is local-only and gitignored: never commit it. Shared automation files live in `.automated/`.
 
 ## Work history
 - `.automated/history/` — one auto-logged file per Claude session (`YYYY-MM-DD_HHmm_<author>_<session>.md`): user prompts, Claude's replies, edited files. Written by hooks in `.automated/hooks/`; don't edit by hand.
