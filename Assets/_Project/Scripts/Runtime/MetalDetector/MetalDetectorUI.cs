@@ -9,8 +9,10 @@ namespace Ambers.MetalDetector
     {
         [SerializeField] private global::MetalDetector detector;
         [SerializeField] private Slider signalSlider;
-        private TMP_Text distanceText;
-        private TMP_Text statusText;
+        [SerializeField] private TMP_Text distanceText;
+        [SerializeField] private TMP_Text statusText;
+
+        private string _modeText = string.Empty;
 
         private void OnEnable()
         {
@@ -39,31 +41,37 @@ namespace Ambers.MetalDetector
 
         private void HandleTreasureDetected(ScanResult? result)
         {
-            if (result == null) return;
-            if (!result.Value.HasTarget) return;
-            statusText.text = $"Обнаружен: {result.Value.Target.name}";
+            if (result is not { HasTarget: true })
+            {
+                ShowNoTarget();
+                return;
+            }
+
+            var target = result.Value.Target;
+            var targetName = target.TryGetComponent<TreasureProp>(out var prop)
+                ? prop.treasureObject.objectName
+                : target.name;
+            statusText.text = $"Обнаружен: {targetName}";
+            distanceText.text = $"{result.Value.Distance:F1} м";
+        }
+
+        private void ShowNoTarget()
+        {
+            statusText.text = _modeText;
+            distanceText.text = "—";
         }
 
         private void HandleModeChanged(ScanMode mode)
         {
-            switch (mode)
+            _modeText = mode switch
             {
-                case ScanMode.Disabled:
-                    statusText.text = "Металлоискатель выключен";
-                    break;
-                case ScanMode.Standard:
-                    statusText.text = "Режим: Стандарт (Всё)";
-                    break;
-                case ScanMode.Gold:
-                    statusText.text = "Режим: Цветные металлы";
-                    break;
-                case ScanMode.Precise:
-                    statusText.text = "Режим: Повышенная точность";
-                    break;
-                default:
-                    statusText.text = "Ошибка режима";
-                    throw new ArgumentOutOfRangeException(nameof(mode), mode, null);
-            }
+                ScanMode.Disabled => "Металлоискатель выключен",
+                ScanMode.Standard => "Режим: Стандарт (Всё)",
+                ScanMode.Gold => "Режим: Цветные металлы",
+                ScanMode.Precise => "Режим: Повышенная точность",
+                _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, null)
+            };
+            ShowNoTarget();
         }
     }
 }
