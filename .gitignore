@@ -106,7 +106,6 @@ InitTestScene*.unity*
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
 
-# Claude Code (личное и временное; общее — CLAUDE.md, .claude/settings.json; хуки и история — .automated/)
-.claude/worktrees/
-.claude/settings.local.json
+# Claude Code (личное, не коммитится; общее — CLAUDE.md и .automated/)
+.claude/
 CLAUDE.local.md

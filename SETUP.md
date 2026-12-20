@@ -20,7 +20,7 @@
 ## Claude Code
 - `CLAUDE.md` — общие инструкции для Claude (коротко, по-английски — так экономнее по токенам).
 - `.automated/` — всё наше для автоматизации: `hooks/log-history.ps1` пишет историю каждой сессии в `.automated/history/`. Эти файлы коммитятся вместе с работой, так что второй человек (и его Claude) видит, что делалось.
-- `.claude/settings.json` — только подключение хуков: Claude Code читает настройки исключительно из папки `.claude`, перенести его нельзя.
+- Папка `.claude/` в git не хранится. Чтобы включить запись истории, один раз скопируйте `.automated/claude-settings.json` в `.claude/settings.json`.
 - Ветки, созданные Claude, называются `automated/<название>`. В приложении Claude это задаётся настройкой префикса веток (Settings → Code → Branch prefix = `automated`).
 - Не пишите в промптах пароли/токены — история уходит в GitHub.
 - Личные настройки — в `.claude/settings.local.json` и `CLAUDE.local.md` (не коммитятся).
